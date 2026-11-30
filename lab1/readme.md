@@ -1,106 +1,57 @@
-## Раздел 1: Структура файловой системы
+# Universitatea de Stat din Moldova
 
-Файловая система Linux представляет собой дерево каталогов. Корневая директория, обозначающаяся как `/`, содержить в себе остальные файлы и директории.
+## Курс: Системы мониторинга и анализа ИТ-инфраструктуры и приложений
 
-Выполнив команду `ls /` можно увидеть все* директории в корневой директории.
+Студент: `Gausater Eduard`\
+Группа: `I2402(ru)`\
+Специальность: `Informatica`
 
-```bash
-❯ ls /
-bin   dev  home  lib    lost+found  mnt  proc  run   srv  tmp  var
-boot  etc  init  lib64  media       opt  root  sbin  sys  usr
-```
+## Лабораторная №1. Работа в командной строке Linux
 
-А так же `ls /var`, чтобы посмотреть что находится в других каталогах.
+В Debian я изучил дерево каталогов, изменил владельца и права тестового файла, посмотрел список процессов и обработал текст с помощью `sed` и `awk`.
 
-```bash
-❯ ls /var
-backups  cache  lib  local  lock  log  mail  opt  run  spool  tmp
-```
+### Файловая система
 
-Команда `tree` может отсутствовать, надо установить `sudo apt install tree`.
+Сравнил вывод `ls /` и `ls /var`. В корне видны, например, `etc`, `home`, `usr` и `var`, а внутри `/var` — `backups`, `cache`, `lib`, `local`, `lock`, `log`, `mail`, `opt`, `run`, `spool` и `tmp`.
 
-```bash
-❯ sudo apt install tree
-[sudo] password for potter:
-Installing:
-  tree
+Установил `tree` командой `sudo apt install tree` (версия пакета `2.2.1-1`). Вывод `tree / -L 1` показал 21 каталог и один файл. В отличие от обычного списка, здесь видно, куда ведут ссылки: `/bin` → `usr/bin`, `/lib` → `usr/lib`, `/lib64` → `usr/lib64`, `/sbin` → `usr/sbin`.
 
-Summary:
-  Upgrading: 0, Installing: 1, Removing: 0, Not Upgrading: 0
-  Download size: 59.4 kB
-  Space needed: 132 kB / 1,025 GB available
-
-Get:1 https://deb.debian.org/debian trixie/main amd64 tree amd64 2.2.1-1 [59.4 kB]
-Fetched 59.4 kB in 0s (242 kB/s)
-Selecting previously unselected package tree.
-(Reading database ... 15846 files and directories currently installed.)
-Preparing to unpack .../tree_2.2.1-1_amd64.deb ...
-Unpacking tree (2.2.1-1) ...
-Setting up tree (2.2.1-1) ...
-```
+### Файлы и каталоги
 
 ```bash
-❯ tree / -L 1
-/
-├── bin -> usr/bin
-├── boot
-├── dev
-├── etc
-├── home
-├── init
-├── lib -> usr/lib
-├── lib64 -> usr/lib64
-├── lost+found
-├── media
-├── mnt
-├── opt
-├── proc
-├── root
-├── run
-├── sbin -> usr/sbin
-├── srv
-├── sys
-├── tmp
-├── usr
-└── var
-
-21 directories, 1 file
+mkdir test-dir
+touch test-file.txt
+mv test-file.txt test-dir
+ls test-dir
+cp test-dir/test-file.txt ~/
+ls .
+ls test-dir
 ```
 
-## Раздел 2: Базовые команды Linux
+После `mv` файл оказался в `test-dir`. После `cp` я нашёл `test-file.txt` и там, и в домашнем каталоге. Для навигации служат `cd` и `pwd`, для удаления файла и пустого каталога — `rm` и `rmdir`.
 
-В линукс, есть базовые команды для работы с файлами и директориями, такие как: `ls`, `cd`, `pwd`, `cp`, `mv`, `rm`, `mkdir`, `rmdir`
+### Пользователь и права доступа
 
-Таким образом, создание директории и перенос в неё файла будет выглядеть cледующим образом:
+Создал пользователя командой `sudo useradd testuser` и задал ему пароль через `sudo passwd testuser`. Права и владельца файла менял по отдельности и после каждого шага проверял результат через `ls -l`:
 
-![scr2-1](scr2-1.png)
+| Команда | Что изменилось |
+| --- | --- |
+| `chmod 664 test-file.txt` | Права изменились с `-rwxrwxrwx` на `-rw-rw-r--`: владелец и группа могут читать и писать, остальные — только читать. |
+| `sudo chown testuser test-file.txt` | Владельцем стал `testuser`, группой осталась `potter`. |
+| `sudo chown testuser:testuser test-file.txt` | Теперь и владелец, и группа — `testuser`; режим `664` сохранился. |
 
-Копирование файла:
+![Права, владелец и группа файла до и после изменений](md-assets/scr3-2.png)
 
-![scr2-2](scr2-2.png)
+Для изменения учётной записи используется `usermod`, для создания группы — `groupadd`.
 
-## Раздел 3: Управление пользователями и правами
+### Процессы
 
-Управление пользователями осуществляется с помощью команд: `useradd`, `passwd`, `usermod`, `groupadd` и других.
+В `ps aux` посмотрел PID, пользователя и команду каждого процесса. Затем открыл `top`: в момент наблюдения из 25 задач одна выполнялась, 24 спали, процессор простаивал 98,5 % времени. `kill` посылает сигнал процессу по PID, а `bg` и `fg` управляют заданиями текущей оболочки.
 
-![scr3-1](scr3-1.png)
+### Обработка текста
 
-![scr3-2](scr3-2.png)
+В `nano example.txt` подготовил две строки: `test foo;` и `foobar`. Команда `sed 's/foo/bar/g' example.txt` вывела `test bar;` и `barbar`, но `cat example.txt` по-прежнему показывал исходный текст. После `sed -i 's/foo/bar/g' example.txt` замена сохранилась и в файле.
 
-## Раздел 4: Процессы в Linux
+Выбрал первый и второй столбцы командами `awk '{print $1}' example.txt` и `awk '{print $2}' example.txt`. У строки `barbar` второго поля нет, поэтому во втором выводе на её месте была пустая строка. На другом наборе из четырёх строк фильтр `awk '$2 > 100' example.txt` оставил только `sosiska 300` и `kolbasa 250`: строки со значением ровно 100 не прошли. `grep` служит для отбора строк по шаблону; отдельного результата его запуска в материалах работы нет.
 
-Каждый запущенный в системе процесс имеет уникальный идентификатор. PID - Process ID. Основные команды для управления процессами: `ps`, `top`, `kill`, `bg`, `fg`.
-
-![scr4-1](scr4-1.png)
-
-![scr4-2](scr4-2.png)
-
-## Раздел 5: Обработка текста с помощью grep, sed и awk
-
-![scr5-1](scr5-1.png)
-
-![scr5-2](scr5-2.png)
-
-![scr5-3](scr5-3.png)
-
-![scr5-4](scr5-4.png)
+[Снимки терминала с командами и выводом](md-assets/)
