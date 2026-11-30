@@ -1,0 +1,8 @@
+time (UTC)	source	details
+2026-11-27 11:18:18	event #2	PROBLEM [Zabbix server] Zabbix server: Utilization of discovery manager processes over 75%
+2026-11-27 11:19:18	event #3	RESOLVED [Zabbix server] Zabbix server: Utilization of discovery manager processes over 75%
+2026-11-27 11:21:26	event #4	PROBLEM [Zabbix server] Linux: Zabbix agent is not available (for 3m)
+2026-11-27 11:24:48	action (event #5)	Email to admin@lab.local: Problem: CPU load and RAM usage are high (sent)
+2026-11-27 11:24:48	event #5	PROBLEM [linux-agent] CPU load and RAM usage are high
+2026-11-27 11:28:18	action (event #6)	Email to admin@lab.local: Resolved in 3m 30s: CPU load and RAM usage are high (sent)
+2026-11-27 11:28:18	event #6	RESOLVED [linux-agent] CPU load and RAM usage are high
