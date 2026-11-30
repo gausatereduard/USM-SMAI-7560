@@ -1,0 +1,15 @@
+services:
+  web01-agent:
+    container_name: web01-agent
+    image: zabbix/zabbix-agent2:tag
+    restart: unless-stopped
+    init: true
+    environment:
+      ZBX_HOSTNAME: web01
+      ZBX_SERVER_HOST: zabbi-server
+    networks:
+      - zabbix-net
+
+networks:
+  zabbix-net:
+    external: true

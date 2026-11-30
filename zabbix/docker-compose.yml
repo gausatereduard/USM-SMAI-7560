@@ -1,0 +1,98 @@
+services:
+  postgres:
+    container_name: postgresdb
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: userdb
+      POSTGRES_PASSWORD: hs7PBWGmwmlKrAMDiTmlTRblGhxOCsgW
+      POSTGRES_DB: zabbix
+    volumes:
+      - zabbix-db:/var/lib/postgresql/data
+    networks:
+      - zabbix-net
+
+  zabbix-server:
+    container_name: zabbi-server
+    image: zabbix/zabbix-server-pgsql:alpine-latest
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - postgres
+    environment:
+      DB_SERVER_HOST: postgresdb
+      POSTGRES_USER: userdb
+      POSTGRES_PASSWORD: hs7PBWGmwmlKrAMDiTmlTRblGhxOCsgW
+      POSTGRES_DB: zabbix
+    ports:
+      - "10051:10051"
+    networks:
+      - zabbix-net
+
+  zabbix-web:
+    container_name: zabbi-web
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-latest
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - zabbix-server
+    environment:
+      DB_SERVER_HOST: postgresdb
+      POSTGRES_USER: userdb
+      POSTGRES_PASSWORD: hs7PBWGmwmlKrAMDiTmlTRblGhxOCsgW
+      POSTGRES_DB: zabbix
+      ZBX_SERVER_HOST: zabbi-server
+      PHP_TZ: Europe/Chisinau
+    ports:
+      - "8080:8080"
+    networks:
+      - zabbix-net
+
+  # Monitored host for labs 4-5: Zabbix Agent 2 in its own container.
+  zabbix-agent:
+    container_name: linux-agent
+    image: zabbix/zabbix-agent2:alpine-latest
+    restart: unless-stopped
+    init: true
+    pid: host
+    environment:
+      ZBX_HOSTNAME: linux-agent
+      ZBX_SERVER_HOST: zabbi-server
+    networks:
+      - zabbix-net
+
+  # Local SMTP catcher for notification tests; web UI on http://localhost:8025.
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+    networks:
+      - zabbix-net
+
+  # Lab 5: Grafana with the Zabbix plugin; UI on http://localhost:3000.
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    environment:
+      GF_PLUGINS_PREINSTALL: alexanderzobnin-zabbix-app
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: mailpit:1025
+      GF_SMTP_FROM_ADDRESS: grafana@lab.local
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - zabbix-net
+
+volumes:
+  zabbix-db:
+  grafana-data:
+
+networks:
+  zabbix-net:
+    external: true

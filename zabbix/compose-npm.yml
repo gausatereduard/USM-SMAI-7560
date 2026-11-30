@@ -1,0 +1,31 @@
+services:
+  npm-app:
+    container_name: nginx-proxy-manager
+    image: 'jc21/nginx-proxy-manager:2.15.1'
+    restart: unless-stopped
+    environment:
+      TZ: "Australia/Brisbane"
+    ports:
+      - '80:80'
+      - '81:81'
+      - '443:443'
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    networks:
+      - zabbix-net
+
+  npm-zabbix-agent:
+    container_name: npm-zabbix-agent
+    image: zabbix/zabbix-agent2:trunk-alpine
+    restart: unless-stopped
+    init: true
+    environment:
+      ZBX_HOSTNAME: nginx-proxy-manager
+      ZBX_SERVER_HOST: zabbi-server
+    networks:
+      - zabbix-net
+
+networks:
+  zabbix-net:
+    external: true
